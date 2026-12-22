@@ -1,50 +1,117 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: (unversioned template) → 1.0.0
+- Modified principles: N/A (initial adoption; all placeholders replaced)
+- Added sections: Technology Constraints, Development Workflow (filled)
+- Removed sections: None
+- Follow-up TODOs: None
+-->
+
+# Resume Website Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Content-First Domain Models
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Resume content (experience, portfolio/projects, skills) MUST be represented as explicit,
+typed structures aligned with the domain outlined in project documentation. Presentation
+components MUST consume data—they MUST NOT embed long-form copy as unstructured literals
+when that content belongs in reusable models or data sources.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: A resume site succeeds when content is easy to update, consistent across
+sections, and safe to refactor as the portfolio grows.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Accessible, Semantic UI
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+User-facing markup MUST use semantic HTML, meaningful text alternatives for non-decorative
+media, and keyboard-navigable interactive elements. External links that open new contexts
+MUST be clearly indicated (e.g., `target="_blank"` with appropriate security attributes
+where applicable). Styling MUST not remove focus indicators or hide essential content
+from assistive technologies.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: Recruiters and visitors use diverse devices and assistive tech; accessibility
+is a quality requirement, not an optional polish pass.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Build Integrity (NON-NEGOTIABLE)
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+`npm run build` MUST succeed before any change is considered complete. TypeScript MUST
+remain strict-compatible; type errors MUST be fixed rather than suppressed without documented
+justification. `npm run lint` MUST pass with no new violations.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: The deployable artifact is a static Vite build; a green build and clean lint
+are the minimum verifiable quality bar for this repository.
+
+### IV. Performance by Default
+
+The site MUST remain suitable for static hosting: prefer minimal JavaScript on critical
+paths, optimize images used in the hero and portfolio, and avoid unnecessary runtime
+dependencies. New libraries MUST be justified by clear capability gaps that cannot be met
+with existing stack (React, Vite, Tailwind).
+
+**Rationale**: Fast first paint and low bundle weight improve engagement and reflect
+engineering discipline on a portfolio property.
+
+### V. Simplicity and Incremental Delivery
+
+Features MUST be delivered in the smallest vertical slice that meets the spec. Unused
+template or demo code SHOULD be removed when it no longer serves the resume experience.
+Abstractions (shared hooks, generic layout systems) MUST NOT be introduced until a second
+concrete use case exists.
+
+**Rationale**: YAGNI keeps the codebase maintainable for a single-owner portfolio project.
+
+## Technology Constraints
+
+The production stack for this repository is fixed unless amended via Governance:
+
+- **Runtime**: React (current major as declared in `package.json`) with function components
+- **Build**: Vite with TypeScript project references (`tsc -b` before production build)
+- **Styling**: Tailwind CSS via the Vite plugin; component-level CSS only when Tailwind is
+  insufficient
+- **Linting**: oxlint via `npm run lint`
+- **Hosting model**: Static assets from `vite build`; no server-side rendering requirement
+  unless a future amendment adds it explicitly
+
+Domain entities (Experience, Portfolio/Project, Skill) SHOULD map to TypeScript types or
+modules under `src/` as they are implemented, matching the field shapes documented in
+`README.md`.
+
+## Development Workflow
+
+1. **Spec-driven changes**: Non-trivial features MUST begin with a Spec Kit specification
+   (`/speckit-specify`) and flow through plan and tasks before bulk implementation when
+   using Spec Kit on this project.
+2. **Local verification**: Before merge or handoff, run `npm run dev` for smoke checks,
+   `npm run build`, and `npm run lint`.
+3. **Constitution compliance**: Implementers MUST verify changes against Core Principles;
+   exceptions REQUIRE a documented note in the feature spec or PR description.
+4. **Data changes**: Updates to resume content or structure SHOULD be reviewable in diff
+   form (typed data files or clearly scoped components), not scattered one-off edits.
+
+When automated tests are added to the project, they SHOULD cover parsing/rendering of core
+domain models and critical navigation; until then, build and lint gates remain mandatory.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes ad-hoc conventions for this repository. All substantive
+changes MUST remain consistent with the principles above unless explicitly amended.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Amendment procedure**
+
+1. Propose changes via `/speckit-constitution` with rationale and version bump type.
+2. Record ratification or amendment dates in the version line below.
+3. Propagate impacts to active specs/plans as needed (template and workflow artifacts
+   read this file at runtime).
+
+**Versioning policy**
+
+Constitution versions follow semantic versioning: MAJOR for breaking governance or
+removed/redefined principles; MINOR for new principles or materially expanded guidance;
+PATCH for clarifications and non-semantic wording.
+
+**Compliance review**
+
+Reviewers (or the author when working solo) MUST confirm build/lint success and check
+accessibility and content-model alignment for UI changes before considering work complete.
+
+**Version**: 1.0.0 | **Ratified**: 2025-12-22 | **Last Amended**: 2025-12-22
